@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "requireVerification": true,
+  "acceptanceRelaxation": false,
+  "maxAutomatedRepairs": 2,
+  "protectedPaths": ["**/auth/**", "**/billing/**", "**/migrations/**", ".env*", ".github/workflows/**"],
+  "permissions": { "shell": "explicit-argv-only", "network": "deny", "remoteWrites": "human-approval" }
+}

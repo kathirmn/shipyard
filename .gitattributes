@@ -1,0 +1,8 @@
+# One canonical line ending in the repository and in every checkout: patches, digests, fixtures and
+# shell/Node scripts must be byte-identical on Linux, macOS and Windows (no autocrlf surprises).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.woff2 binary

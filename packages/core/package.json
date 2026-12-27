@@ -1,0 +1,9 @@
+{
+  "name": "@psc/core",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "dependencies": { "@psc/shared": "*" },
+  "scripts": { "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json", "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json" }
+}

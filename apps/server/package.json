@@ -1,0 +1,8 @@
+{
+  "name": "@psc/server",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": { "@psc/core": "*", "@psc/shared": "*", "hono": "^4.6.0", "@hono/node-server": "^1.13.0" },
+  "scripts": { "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json", "build": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json", "start": "node --disable-warning=ExperimentalWarning src/main.ts" }
+}

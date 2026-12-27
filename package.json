@@ -1,0 +1,42 @@
+{
+  "name": "shipyard",
+  "description": "Local-first, verification-first multi-agent harness for Claude Code, Codex, and Antigravity CLIs.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kathirmn/shipyard.git"
+  },
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/shared",
+    "packages/core",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "prepare": "node scripts/ensure-workspaces.mjs",
+    "install:clean": "node scripts/install-clean.mjs",
+    "pretypecheck": "node scripts/ensure-workspaces.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "prebuild": "node scripts/ensure-workspaces.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "pretest": "node scripts/ensure-workspaces.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "dev": "node scripts/dev.mjs",
+    "doctor": "node --disable-warning=ExperimentalWarning apps/server/src/cli.ts doctor",
+    "shipyard": "node --disable-warning=ExperimentalWarning apps/server/src/cli.ts",
+    "pocket": "node --disable-warning=ExperimentalWarning apps/server/src/cli.ts",
+    "stop": "node --disable-warning=ExperimentalWarning apps/server/src/cli.ts stop",
+    "start": "node --disable-warning=ExperimentalWarning apps/server/src/main.ts",
+    "dry-run": "node --disable-warning=ExperimentalWarning scripts/dry-run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3"
+  }
+}
