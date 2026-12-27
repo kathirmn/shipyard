@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a bug or unexpected behavior in Shipyard
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `npm run shipyard -- run "..." --dir ...`
+        2. Observe ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux (Ubuntu / Debian)
+        - Linux (other)
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: e.g. v22.18.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: cli
+    attributes:
+      label: CLI driver
+      options:
+        - claude
+        - codex
+        - agy
+        - Multiple (--mix-models)
+        - None (offline / simulation / web UI)
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / `npm run doctor` output
+      description: Paste relevant terminal output or error messages (redact any personal paths or tokens).
+      render: shell
