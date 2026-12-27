@@ -129,6 +129,7 @@ test("v9: verifyFrontendInBrowser CDP fallback catches [hidden] leak, mobile ove
   try {
     mkdirSync(join(dir, "src"), { recursive: true });
     mkdirSync(join(dir, "public"), { recursive: true });
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "cdp-demo", type: "commonjs" }));
     writeFileSync(join(dir, "public", "index.html"), `<!doctype html>
 <html>
 <head>
@@ -209,7 +210,7 @@ test("v9: CDP browser verify catches Content-Security-Policy inline-style violat
   const dir = mkdtempSync(join(tmpdir(), "psc-cdp-csp-"));
   try {
     mkdirSync(join(dir, "public"), { recursive: true });
-    writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "csp-demo", scripts: { start: "node server.js" } }));
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "csp-demo", type: "commonjs", scripts: { start: "node server.js" } }));
     writeFileSync(join(dir, "public", "index.html"), `<!doctype html>
 <html>
 <head><meta name="viewport" content="width=device-width,initial-scale=1"></head>

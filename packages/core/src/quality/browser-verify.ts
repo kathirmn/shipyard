@@ -85,9 +85,10 @@ async function freePort(): Promise<number> {
   });
 }
 
-async function waitForHttp(url: string, timeoutMs: number): Promise<boolean> {
+async function waitForHttp(url: string, timeoutMs: number, proc?: ChildProcess | null): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
+    if (proc && proc.exitCode !== null) return false;
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(1000) });
       if (res.status < 500) return true;
@@ -320,6 +321,7 @@ async function runCdpBrowserChecks(browserBin: string, baseUrl: string, opts: { 
     const args = [
       "--headless=new",
       "--disable-gpu",
+      ...(process.platform === "linux" ? ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"] : []),
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-extensions",
@@ -331,18 +333,23 @@ async function runCdpBrowserChecks(browserBin: string, baseUrl: string, opts: { 
     bproc = spawn(browserBin, args, { stdio: ["ignore", "ignore", "pipe"] });
     const debugPort = await new Promise<number>((resolve, reject) => {
       let buf = "";
-      const timer = setTimeout(() => reject(new Error("headless browser did not expose DevTools port")), 8000);
+      const snippet = () => {
+        const s = buf.trim().replace(/\s+/g, " ").slice(-300);
+        return s ? ` (stderr: ${s})` : "";
+      };
+      const timer = setTimeout(() => reject(new Error(`headless browser did not expose DevTools port${snippet()}`)), 15_000);
       bproc!.stderr?.on("data", (chunk: Buffer) => {
         buf += chunk.toString("utf8");
+        if (buf.length > 8192) buf = buf.slice(-4096);
         const m = /DevTools listening on ws:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d+)\//i.exec(buf);
         if (m?.[1]) { clearTimeout(timer); resolve(Number(m[1])); }
       });
-      bproc!.once("exit", (code) => { clearTimeout(timer); reject(new Error(`browser exited early (code ${code ?? "null"})`)); });
+      bproc!.once("exit", (code) => { clearTimeout(timer); reject(new Error(`browser exited early (code ${code ?? "null"})${snippet()}`)); });
     });
 
     // Poll /json/list for a page WebSocket target (fixes N8 startup race where Chromium exposes the DevTools port before creating the initial page target).
     let pageTarget: { type?: string; webSocketDebuggerUrl?: string } | undefined;
-    const targetDeadline = Date.now() + 6000;
+    const targetDeadline = Date.now() + 10_000;
     let triedCreate = false;
     while (Date.now() < targetDeadline && !pageTarget?.webSocketDebuggerUrl) {
       try {
@@ -353,7 +360,7 @@ async function runCdpBrowserChecks(browserBin: string, baseUrl: string, opts: { 
           if (pageTarget?.webSocketDebuggerUrl) break;
         }
       } catch { /* retrying */ }
-      if (!triedCreate && targetDeadline - Date.now() < 4500) {
+      if (!triedCreate && targetDeadline - Date.now() < 8000) {
         triedCreate = true;
         try {
           const created = await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, { method: "PUT", signal: AbortSignal.timeout(2000) });
@@ -527,14 +534,23 @@ export async function verifyFrontendInBrowser(dir: string, touchedPaths: string[
   let browser: any = null;
   const problems: string[] = [];
 
+  let serverStderr = "";
   try {
     proc = spawn(entry.cmd, entry.args, {
       cwd: dir,
       env: { ...process.env, PORT: String(port), HOST: "127.0.0.1" },
-      stdio: "ignore",
+      stdio: ["ignore", "ignore", "pipe"],
     });
-    const up = await waitForHttp(baseUrl, Math.min(opts.timeoutMs ?? 8000, 8000));
-    if (!up) return { ran: false, skipped: "server did not respond on ephemeral PORT", problems: [] };
+    proc.stderr?.on("data", (chunk: Buffer) => {
+      serverStderr += chunk.toString("utf8");
+      if (serverStderr.length > 4096) serverStderr = serverStderr.slice(-2048);
+    });
+    const up = await waitForHttp(baseUrl, opts.timeoutMs ?? 12_000, proc);
+    if (!up) {
+      const errSnippet = serverStderr.trim().replace(/\s+/g, " ").slice(-300);
+      const detail = [proc.exitCode !== null ? `exit=${proc.exitCode}` : "", errSnippet ? `stderr=${errSnippet}` : ""].filter(Boolean).join("; ");
+      return { ran: false, skipped: `server did not respond on ephemeral PORT${detail ? ` (${detail})` : ""}`, problems: [] };
+    }
 
     if (!pw && sysBrowser) {
       return await runCdpBrowserChecks(sysBrowser, baseUrl, opts);
