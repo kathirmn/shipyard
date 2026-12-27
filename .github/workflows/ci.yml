@@ -21,6 +21,10 @@ jobs:
         # "default" = the OS temp directory; "in-repo" puts TEMP/TMPDIR INSIDE the package scope, which is what exposes
         # ESM-vs-CJS fixture bugs and path-containment assumptions.
         temp: [default, in-repo]
+        exclude:
+          # Avoid requesting two simultaneous macOS arm64 hosted runners; in-repo temp stays covered on Linux and Windows.
+          - os: macos-latest
+            temp: in-repo
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
